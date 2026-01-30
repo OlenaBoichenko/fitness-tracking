@@ -1,0 +1,238 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User model with roles
+model User {
+  id              Int      @id @default(autoincrement())
+  email           String   @unique
+  passwordHash    String
+  name            String
+  role            String   @default("user") // guest, user, admin, coach
+  gender          String?
+  birthDate       DateTime?
+  height          Float?   // in cm
+  weight          Float?   // in kg
+  activityLevel   String?  // sedentary, light, moderate, active, very_active
+  units           String   @default("metric") // metric, imperial
+  locale          String   @default("ru")
+  isEmailVerified Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  workouts           Workout[]
+  bodyMetrics        BodyMetric[]
+  mealDays           MealDay[]
+  goals              Goal[]
+  customExercises    Exercise[]
+  customFoods        Food[]
+  integrationAccounts IntegrationAccount[]
+  refreshTokens      RefreshToken[]
+  coachClients       CoachClient[] @relation("Coach")
+  clientCoaches      CoachClient[] @relation("Client")
+}
+
+model RefreshToken {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  userId    Int
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Coach-Client relationship
+model CoachClient {
+  id        Int      @id @default(autoincrement())
+  coachId   Int
+  clientId  Int
+  status    String   @default("pending") // pending, active, declined
+  createdAt DateTime @default(now())
+
+  coach  User @relation("Coach", fields: [coachId], references: [id], onDelete: Cascade)
+  client User @relation("Client", fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@unique([coachId, clientId])
+}
+
+// Workout and exercises
+model Workout {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  dateTime     DateTime
+  type         String   // strength, cardio, flexibility, other
+  durationMin  Int?
+  rpe          Int?     // 1-10
+  notes        String?
+  isTemplate   Boolean  @default(false)
+  templateName String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercises WorkoutExercise[]
+}
+
+model Exercise {
+  id          Int      @id @default(autoincrement())
+  name        String
+  category    String   // compound, isolation, cardio, flexibility
+  muscleGroup String   // chest, back, shoulders, arms, legs, core, full_body
+  description String?
+  isCustom    Boolean  @default(false)
+  ownerUserId Int?
+  createdAt   DateTime @default(now())
+
+  owner            User?             @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  workoutExercises WorkoutExercise[]
+}
+
+model WorkoutExercise {
+  id         Int @id @default(autoincrement())
+  workoutId  Int
+  exerciseId Int
+  order      Int
+
+  workout  Workout       @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  exercise Exercise      @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  sets     ExerciseSet[]
+}
+
+model ExerciseSet {
+  id                Int     @id @default(autoincrement())
+  workoutExerciseId Int
+  setNumber         Int
+  reps              Int?
+  weight            Float?  // in kg
+  durationSec       Int?
+  distanceM         Float?
+  restSec           Int?
+  notes             String?
+
+  workoutExercise WorkoutExercise @relation(fields: [workoutExerciseId], references: [id], onDelete: Cascade)
+}
+
+// Body metrics and progress
+model BodyMetric {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  date       DateTime
+  weight     Float?   // in kg
+  bodyFatPct Float?
+  chest      Float?   // in cm
+  waist      Float?
+  hips       Float?
+  biceps     Float?
+  thighs     Float?
+  notes      String?
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Nutrition
+model Food {
+  id              Int       @id @default(autoincrement())
+  name            String
+  brand           String?
+  caloriesPer100g Float
+  proteinPer100g  Float
+  fatPer100g      Float
+  carbsPer100g    Float
+  fiberPer100g    Float?
+  isCustom        Boolean   @default(false)
+  ownerUserId     Int?
+  createdAt       DateTime  @default(now())
+
+  owner       User?       @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  mealEntries MealEntry[]
+}
+
+model MealDay {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  date      DateTime
+  notes     String?
+  createdAt DateTime @default(now())
+
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entries MealEntry[]
+
+  @@unique([userId, date])
+}
+
+model MealEntry {
+  id        Int      @id @default(autoincrement())
+  mealDayId Int
+  mealType  String   // breakfast, lunch, dinner, snack
+  foodId    Int
+  grams     Float
+  calories  Float
+  protein   Float
+  fat       Float
+  carbs     Float
+  notes     String?
+  createdAt DateTime @default(now())
+
+  mealDay MealDay @relation(fields: [mealDayId], references: [id], onDelete: Cascade)
+  food    Food    @relation(fields: [foodId], references: [id], onDelete: Cascade)
+}
+
+// Goals
+model Goal {
+  id           Int       @id @default(autoincrement())
+  userId       Int
+  type         String    // weight, workouts_per_week, exercise_pr, nutrition
+  title        String
+  targetValue  Float
+  currentValue Float     @default(0)
+  unit         String?
+  startDate    DateTime
+  dueDate      DateTime?
+  status       String    @default("active") // active, completed, expired, paused
+  exerciseId   Int?      // For exercise-specific goals
+  notes        String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Integrations
+model IntegrationAccount {
+  id           Int       @id @default(autoincrement())
+  userId       Int
+  provider     String    // google_fit, apple_health, fitbit, strava
+  accessToken  String
+  refreshToken String?
+  scopes       String?
+  lastSyncAt   DateTime?
+  status       String    @default("active") // active, error, disconnected
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  user User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  logs IntegrationLog[]
+
+  @@unique([userId, provider])
+}
+
+model IntegrationLog {
+  id            Int      @id @default(autoincrement())
+  integrationId Int
+  action        String   // sync, auth, error
+  status        String   // success, error
+  message       String?
+  dataCount     Int?
+  correlationId String?
+  createdAt     DateTime @default(now())
+
+  integration IntegrationAccount @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+}

@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+/* Theme configuration for Tailwind v4 */
+@theme {
+  /* Primary colors (green) */
+  --color-primary-50: oklch(0.97 0.02 145);
+  --color-primary-100: oklch(0.94 0.05 145);
+  --color-primary-200: oklch(0.89 0.09 145);
+  --color-primary-300: oklch(0.82 0.14 145);
+  --color-primary-400: oklch(0.72 0.18 145);
+  --color-primary-500: oklch(0.62 0.19 145);
+  --color-primary-600: oklch(0.52 0.17 145);
+  --color-primary-700: oklch(0.45 0.14 145);
+  --color-primary-800: oklch(0.39 0.11 145);
+  --color-primary-900: oklch(0.33 0.09 145);
+
+  /* Border radius */
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+
+  /* Animation */
+  --animate-spin: spin 1s linear infinite;
+}
+
+/* Global styles */
+body {
+  @apply bg-gray-50 text-gray-900 antialiased;
+  margin: 0;
+  min-height: 100vh;
+}
+
+/* Custom utility classes */
+@utility btn {
+  @apply inline-flex items-center justify-center rounded-lg font-medium transition-colors;
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2;
+  @apply disabled:pointer-events-none disabled:opacity-50;
+}
+
+@utility btn-primary {
+  @apply btn bg-primary-600 text-white hover:bg-primary-700 focus-visible:ring-primary-500 px-4 py-2;
+}
+
+@utility btn-secondary {
+  @apply btn bg-gray-100 text-gray-900 hover:bg-gray-200 focus-visible:ring-gray-500 px-4 py-2;
+}
+
+@utility btn-danger {
+  @apply btn bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500 px-4 py-2;
+}
+
+@utility btn-ghost {
+  @apply btn hover:bg-gray-100 px-4 py-2;
+}
+
+@utility btn-sm {
+  @apply text-sm px-3 py-1.5;
+}
+
+@utility btn-lg {
+  @apply text-lg px-6 py-3;
+}
+
+@utility input {
+  @apply w-full rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white;
+  @apply focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20;
+}
+
+@utility input-error {
+  @apply border-red-500 focus:border-red-500 focus:ring-red-500/20;
+}
+
+@utility label {
+  @apply block text-sm font-medium text-gray-700 mb-1;
+}
+
+@utility card {
+  @apply bg-white rounded-xl shadow-sm border border-gray-100 p-6;
+}
+
+@utility card-header {
+  @apply text-lg font-semibold text-gray-900 mb-4;
+}
+
+@utility badge {
+  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+}
+
+@utility badge-success {
+  @apply badge bg-green-100 text-green-800;
+}
+
+@utility badge-warning {
+  @apply badge bg-yellow-100 text-yellow-800;
+}
+
+@utility badge-danger {
+  @apply badge bg-red-100 text-red-800;
+}
+
+@utility badge-info {
+  @apply badge bg-blue-100 text-blue-800;
+}
+
+@utility form-group {
+  @apply mb-4;
+}
+
+@utility error-text {
+  @apply text-sm text-red-600 mt-1;
+}
